@@ -1,12 +1,21 @@
 import express from "express";
 import User from "../models/user.models.js";
+import bcrypt from "bcrypt";
 
 const router = express.Router();
 
 router.post('/create' ,async (req ,res)=>{
     try {
-        const newUser = await User.create(req.body);
-        res.status(201).json({message: "User saved!" , data : newUser})
+        const password = bcrypt.hashSync(req.body.password , 10)
+        console.log(password);
+         
+        const newUser = await User.create({
+            ...req.body,
+            password
+        });
+        const data = newUser.toObject();
+        delete data.password
+        res.status(200).json({message: "User saved!" , newUser : data})
     } catch (error) {
         res.status(500).json({message : error.message})
     }
@@ -22,7 +31,7 @@ router.get('/all', async (req , res)=>{
 })
 router.put('/update/:id', async(req , res)=>{
     try {
-        const updated = await User.findByIdAndUpdate(req.params.id , req.body)
+        const updated = await User.findByIdAndUpdate(req.params.id , req.body,{new : ture})
           res.status(200).json({ message: "User updated!", data: updated });
     } catch (error) {
           res.status(500).json({ message: error.message });
