@@ -1,7 +1,8 @@
 import mongoose from "./dp/index.js"
 import dotenv from "dotenv";
 import express from "express"
-import userRoutes from "./routes/user.routes.js"
+import userRouter from "./routes/posts/index.js";
+
 const app = express()
 dotenv.config()
 app.use(express.json())
@@ -14,7 +15,7 @@ mongoose.connection.on("error", (error)=>{
     console.log("DB error occurated" ,error);
     
 })
-app.use('/api/users', userRoutes);
+app.use('/api', userRouter);
 app.listen(port , ()=>{
     console.log(`server is ready${port}`);
     
